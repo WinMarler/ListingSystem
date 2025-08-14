@@ -1,0 +1,25 @@
+<h3 style="text-align: center;">-</h3>
+<h3 style="text-align: center;">{{ description_html | safe }}</h3>
+<p><br></p><p><br></p><p> </p>
+<h3 style="text-align: center;"><strong>Product Information</strong></h3>
+<table width="518">
+    <tbody>
+    {% for field, value in fields %}
+        {% if value %}
+            <tr>
+                <td width="201">{{ field }}</td>
+                <td width="317">{{ value | safe }}</td>
+            </tr>
+        {% endif %}
+    {% endfor %}
+    </tbody>
+</table>
+<p> </p>
+<figure class="table"></figure>
+<figure class="table"><br></figure>
+<p><br></p>
+{% if brand_description %}
+    {{ brand_description | safe }}
+    <p style="text-align: left;"> </p>
+    <div style="text-align: left;"><br></div>
+{% endif %}

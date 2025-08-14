@@ -1,0 +1,17 @@
+"""
+配置模块
+包含系统的各种配置项和常量
+"""
+
+from .constants import (
+    SUPPORTED_LISTING_TYPES,
+    DEFAULT_PCS,
+    DEFAULT_HOURS,
+    EMPTY_VALUE,
+    DEFAULT_EXCEL_FILE,
+    OUTPUT_EXCEL_FILE,
+    TABLE_HTML_FOLDER,
+    HTML_OUTPUT_FOLDER,
+    PRICE_DECIMAL_PLACES,
+    WEIGHT_DECIMAL_PLACES
+) 

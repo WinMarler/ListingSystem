@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PSS-Single_Listing</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+      background: #f0f4f8;
+      color: #333;
+      padding: 30px;
+      margin: 0;
+      position: relative;
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+      font-size: 2em;
+      font-weight: 600;
+      margin-bottom: 30px;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .input-group input,
+    .input-group button {
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .input-group input:focus,
+    .input-group button:focus {
+      border-color: #007aff;
+      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.3);
+    }
+
+    .input-group input {
+      width: 300px;
+      background: #ffffff;
+    }
+
+    .input-group button {
+      background: #007aff;
+      color: white;
+      cursor: pointer;
+    }
+
+    .input-group button:hover {
+      background: #0051a8;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      margin: 15px 0;
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card h4 {
+      font-size: 1.2em;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .modal {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      width: 800px; /* 增大宽度 */
+      min-height: 600px; /* 增大高度 */
+      max-width: 90vw;
+      max-height: 90vh;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+      resize: both; /* 允许调整大小 */
+      overflow: auto; /* 支持滚动 */
+      cursor: move; /* 拖拽时显示移动光标 */
+    }
+
+    .modal.show {
+      display: block;
+      opacity: 1;
+    }
+
+    .modal h3 {
+      font-size: 1.5em;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #333;
+      user-select: none; /* 防止标题被选中 */
+    }
+
+    .modal textarea {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      resize: vertical;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      background-color: #007aff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      margin-right: 10px;
+    }
+
+    .btn:hover {
+      background-color: #0051a8;
+    }
+
+    .pagination {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .pagination button {
+      padding: 8px 16px;
+      margin: 0 5px;
+      border-radius: 8px;
+      background-color: #f0f4f8;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .pagination button:hover {
+      background-color: #007aff;
+      color: white;
+    }
+
+    .pagination button.active {
+      background-color: #007aff;
+      color: white;
+    }
+
+    .variant-container {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+    }
+
+    .variant-btn {
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .variant-btn:hover {
+      background-color: #218838;
+    }
+
+    .variant-dropdown {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      max-height: 300px;
+      overflow-y: auto;
+      z-index: 1000;
+      width: 300px;
+    }
+
+    .variant-dropdown.show {
+      display: block;
+    }
+
+    .variant-dropdown-item {
+      padding: 10px 15px;
+      font-size: 14px;
+      color: #333;
+      border-bottom: 1px solid #ddd;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .variant-dropdown-item.header {
+      font-weight: bold;
+      background-color: #f8f9fa;
+      cursor: default;
+    }
+
+    .variant-dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .variant-dropdown-item:hover:not(.header) {
+      background-color: #f0f4f8;
+    }
+  </style>
+</head>
+<body>
+  <h2>📁 Excel HTML Editor</h2>
+
+  <div class="variant-container">
+    <button class="variant-btn" onclick="toggleVariantDropdown()">Variant</button>
+    <div class="variant-dropdown" id="variantDropdown">
+      <div class="variant-dropdown-item header">Material/Pattern/Finish</div>
+      <div class="variant-dropdown-item">FRP or Carbon/Paintable</div>
+      <div class="variant-dropdown-item">Carbon/Woven/Gloss</div>
+      <div class="variant-dropdown-item">Carbon/Woven/Matte</div>
+      <div class="variant-dropdown-item">Carbon/Forged/Gloss</div>
+      <div class="variant-dropdown-item">Carbon/Honeycomb/Gloss</div>
+      <div class="variant-dropdown-item">Single-sided Carbon/Woven/Gloss</div>
+      <div class="variant-dropdown-item">Single-sided Carbon/Woven/Matte</div>
+      <div class="variant-dropdown-item">Single-sided Carbon/Forged/Gloss</div>
+      <div class="variant-dropdown-item">Single-sided Carbon/Honeycomb/Gloss</div>
+      <div class="variant-dropdown-item">Double-sided Carbon/Woven/Gloss</div>
+      <div class="variant-dropdown-item">Double-sided Carbon/Woven/Matte</div>
+      <div class="variant-dropdown-item">Double-sided Carbon/Forged/Gloss</div>
+      <div class="variant-dropdown-item">Double-sided Carbon/Honeycomb/Gloss</div>
+      <div class="variant-dropdown-item">Partial Carbon/Woven/Gloss</div>
+      <div class="variant-dropdown-item">Partial Carbon/Woven/Matte</div>
+      <div class="variant-dropdown-item">Partial Carbon/Forged/Gloss</div>
+      <div class="variant-dropdown-item">Partial Carbon/Honeycomb/Gloss</div>
+      <div class="variant-dropdown-item">Full Carbon/Woven/Gloss</div>
+      <div class="variant-dropdown-item">Full Carbon/Woven/Matte</div>
+      <div class="variant-dropdown-item">Full Carbon/Forged/Gloss</div>
+      <div class="variant-dropdown-item">Full Carbon/Honeycomb/Gloss</div>
+    </div>
+  </div>
+
+  <div class="input-group">
+    <input type="file" id="fileInput" accept=".xlsx, .xls" />
+  </div>
+
+  <div class="input-group">
+    <input type="text" id="seqInput" placeholder="Enter Seq Number to Query" />
+    <button class="btn" onclick="queryData()">Query</button>
+    <button class="btn" onclick="exportExcel()">Export Excel</button>
+  </div>
+
+  <div id="resultArea"></div>
+  <div class="pagination" id="pagination"></div>
+
+  <div id="editModal" class="modal">
+    <h3>Seq: <span id="seqNumber"></span></h3>
+    <div id="editFields"></div>
+    <button class="btn" onclick="saveEdit()">Save</button>
+    <button class="btn" onclick="closeModal()">Cancel</button>
+  </div>
+
+  <script>
+    let excelData = [];
+    let editingItemIndex = -1;
+    let currentPage = 1;
+    const pageSize = 5;
+    let dropdownTimeout;
+
+    // 字段映射，确保与 Excel 列名一致
+    const columnMapping = {
+      'Seq': 'seq_number',
+      'Title': 'title',
+      'Description': 'description',
+      'Page Title': 'page_title',
+      'Meta Description': 'meta_description',
+      'Price Information': 'price_info',
+      'Body HTML': 'body_html_context',
+      'Image URLs': 'image_urls'
+    };
+
+    document.getElementById('fileInput').addEventListener('change', handleFile);
+
+    function handleFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const data = new Uint8Array(evt.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+
+        excelData = XLSX.utils.sheet_to_json(worksheet, { defval: "" }).map(item => ({
+          Seq: item['seq_number'] || '',
+          Title: item['title'] || '',
+          Description: item['description'] || '',
+          'Page Title': item['page_title'] || '',
+          'Meta Description': item['meta_description'] || '',
+          'Price Information': item['price_info'] || '',
+          'Body HTML': item['body_html_context'] || '',
+          'Image URLs': String(item['image_urls'] || '').split(',').filter(x => x.trim())
+        }));
+
+        console.log('Processed Data:', excelData);
+        currentPage = 1;
+        renderPage();
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function queryData() {
+      const seq = document.getElementById('seqInput').value.trim();
+      const resultArea = document.getElementById('resultArea');
+      resultArea.innerHTML = '';
+
+      if (!seq) {
+        renderPage();
+        return;
+      }
+
+      const result = excelData.find((item) => String(item.Seq) === seq);
+      if (result) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const index = excelData.indexOf(result);
+        card.innerHTML = `
+          <h4>${result.Seq}. ${result.Title || 'No Title'}</h4>
+          <p><strong>Page Title:</strong> ${result['Page Title'] || 'None'}</p>
+          <p><strong>Description:</strong> ${(result.Description || '').substring(0, 100)}...</p>
+          <p><strong>Meta Description:</strong> ${(result['Meta Description'] || '').substring(0, 100)}...</p>
+          <p><strong>Price Information:</strong> ${(result['Price Information'] || '').replace(/\n/g, ', ')}</p>
+          <p><strong>Image URLs:</strong> ${(result['Image URLs'] || []).join(', ').substring(0, 50)}...</p>
+          <div class="btn-group">
+            <button class="btn" onclick="openModal(${index})">Edit</button>
+            <button class="btn" onclick="copyBodyHTML(${index})">Copy HTML</button>
+          </div>
+        `;
+        resultArea.appendChild(card);
+      } else {
+        resultArea.innerHTML = '<p>No matching Seq number found</p>';
+      }
+    }
+
+    function renderPage() {
+      const resultArea = document.getElementById('resultArea');
+      resultArea.innerHTML = '';
+      const start = (currentPage - 1) * pageSize;
+      const pageItems = excelData.slice(start, start + pageSize);
+
+      if (pageItems.length === 0) {
+        resultArea.innerHTML = '<p>No data available</p>';
+        return;
+      }
+
+      pageItems.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h4>${item.Seq}. ${item.Title || 'No Title'}</h4>
+          <p><strong>Page Title:</strong> ${item['Page Title'] || 'None'}</p>
+          <p><strong>Description:</strong> ${(item.Description || '').substring(0, 100)}...</p>
+          <p><strong>Meta Description:</strong> ${(item['Meta Description'] || '').substring(0, 100)}...</p>
+          <p><strong>Price Information:</strong> ${(item['Price Information'] || '').replace(/\n/g, ', ')}</p>
+          <p><strong>Image URLs:</strong> ${(item['Image URLs'] || []).join(', ').substring(0, 50)}...</p>
+          <div class="btn-group">
+            <button class="btn" onclick="openModal(${start + index})">Edit</button>
+            <button class="btn" onclick="copyBodyHTML(${start + index})">Copy HTML</button>
+          </div>
+        `;
+        resultArea.appendChild(card);
+      });
+
+      renderPagination();
+    }
+
+    function renderPagination() {
+      const pagination = document.getElementById('pagination');
+      pagination.innerHTML = '';
+      const pageCount = Math.ceil(excelData.length / pageSize);
+
+      for (let i = 1; i <= pageCount; i++) {
+        const button = document.createElement('button');
+        button.textContent = i;
+        button.className = i === currentPage ? 'active' : '';
+        button.addEventListener('click', () => {
+          currentPage = i;
+          renderPage();
+        });
+        pagination.appendChild(button);
+      }
+    }
+
+    function openModal(index) {
+      editingItemIndex = index;
+      const item = excelData[index];
+      const editFields = document.getElementById('editFields');
+      editFields.innerHTML = '';
+
+      const fields = [
+        { name: 'Title', label: 'Title' },
+        { name: 'Description', label: 'Description' },
+        { name: 'Page Title', label: 'Page Title' },
+        { name: 'Meta Description', label: 'Meta Description' },
+        { name: 'Price Information', label: 'Price Information' },
+        { name: 'Body HTML', label: 'Body HTML' },
+        { name: 'Image URLs', label: 'Image URLs' }
+      ];
+
+      fields.forEach(field => {
+        const wrapper = document.createElement('div');
+        wrapper.style.marginBottom = '15px';
+
+        const label = document.createElement('label');
+        label.textContent = field.label + ':';
+        label.style.display = 'block';
+        label.style.marginBottom = '5px';
+
+        const textarea = document.createElement('textarea');
+        textarea.style.width = '100%';
+        textarea.rows = field.name === 'Body HTML' || field.name === 'Image URLs' ? 8 : 4;
+        textarea.value = field.name === 'Image URLs' ? (item[field.name] || []).join(',') : item[field.name] || '';
+        textarea.dataset.field = field.name;
+
+        wrapper.appendChild(label);
+        wrapper.appendChild(textarea);
+        editFields.appendChild(wrapper);
+      });
+
+      document.getElementById('seqNumber').textContent = item.Seq;
+      const modal = document.getElementById('editModal');
+      modal.classList.add('show');
+
+      // 初始化拖拽
+      enableDrag(modal);
+    }
+
+    function enableDrag(modal) {
+      let isDragging = false;
+      let currentX;
+      let currentY;
+      let initialX;
+      let initialY;
+
+      const header = modal.querySelector('h3');
+      header.style.cursor = 'move';
+
+      header.addEventListener('mousedown', startDragging);
+
+      function startDragging(e) {
+        initialX = e.clientX - currentX;
+        initialY = e.clientY - currentY;
+        isDragging = true;
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', stopDragging);
+      }
+
+      function drag(e) {
+        if (isDragging) {
+          e.preventDefault();
+          currentX = e.clientX - initialX;
+          currentY = e.clientY - initialY;
+          modal.style.left = `calc(50% + ${currentX}px)`;
+          modal.style.top = `calc(50% + ${currentY}px)`;
+          modal.style.transform = 'none';
+        }
+      }
+
+      function stopDragging() {
+        isDragging = false;
+        document.removeEventListener('mousemove', drag);
+        document.removeEventListener('mouseup', stopDragging);
+      }
+
+      // 初始化位置
+      currentX = 0;
+      currentY = 0;
+      modal.style.left = '50%';
+      modal.style.top = '50%';
+      modal.style.transform = 'translate(-50%, -50%)';
+    }
+
+    function saveEdit() {
+      const textareas = document.querySelectorAll('#editFields textarea');
+      textareas.forEach(textarea => {
+        const field = textarea.dataset.field;
+        if (field === 'Image URLs') {
+          excelData[editingItemIndex][field] = textarea.value.split(',').map(x => x.trim()).filter(x => x);
+        } else {
+          excelData[editingItemIndex][field] = textarea.value;
+        }
+      });
+
+      alert('Changes saved');
+      renderPage();
+      closeModal();
+    }
+
+    function closeModal() {
+      document.getElementById('editModal').classList.remove('show');
+      editingItemIndex = -1;
+    }
+
+    function copyBodyHTML(index) {
+      const item = excelData[index];
+      const bodyHTML = item['Body HTML'] || '';
+      navigator.clipboard.writeText(bodyHTML).then(() => {
+        alert('📋 Body HTML copied to clipboard');
+      }).catch(err => {
+        console.error('Copy failed:', err);
+        alert('⚠️ Failed to copy Body HTML');
+      });
+    }
+
+    function exportExcel() {
+      const mappedData = excelData.map(item => {
+        const newItem = {};
+        Object.entries(columnMapping).forEach(([key, val]) => {
+          newItem[val] = key === 'Image URLs' ? item[key].join(',') : item[key];
+        });
+        return newItem;
+      });
+
+      const ws = XLSX.utils.json_to_sheet(mappedData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+      XLSX.writeFile(wb, "edited_data.xlsx");
+    }
+
+    function toggleVariantDropdown() {
+      const dropdown = document.getElementById('variantDropdown');
+      if (dropdown.classList.contains('show')) {
+        dropdownTimeout = setTimeout(() => {
+          dropdown.classList.remove('show');
+        }, 300);
+      } else {
+        clearTimeout(dropdownTimeout);
+        dropdown.classList.add('show');
+      }
+    }
+
+    window.onclick = function(event) {
+      const dropdown = document.getElementById('variantDropdown');
+      const variantBtn = event.target.closest('.variant-btn');
+      const variantContainer = event.target.closest('.variant-container');
+
+      if (!variantBtn && !variantContainer && dropdown.classList.contains('show')) {
+        clearTimeout(dropdownTimeout);
+        dropdownTimeout = setTimeout(() => {
+          dropdown.classList.remove('show');
+        }, 300);
+      }
+    }
+
+    document.getElementById('variantDropdown').onclick = function(event) {
+      event.stopPropagation();
+    }
+
+    document.querySelectorAll('.variant-dropdown-item:not(.header)').forEach(item => {
+      item.addEventListener('dblclick', function() {
+        const range = document.createRange();
+        range.selectNodeContents(this);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      });
+    });
+  </script>
+</body>
+</html>
